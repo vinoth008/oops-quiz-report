@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>OOP Quiz with PDF Report</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .question { margin-bottom: 15px; }
+    button { margin-top: 20px; padding: 10px 15px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>OOP Concepts Quiz</h2>
+  <form id="quizForm">
+    <div class="question">
+      <p>1. Which of the following is not a pillar of OOP?</p>
+      <label><input type="radio" name="q1" value="Encapsulation"> Encapsulation</label><br>
+      <label><input type="radio" name="q1" value="Polymorphism"> Polymorphism</label><br>
+      <label><input type="radio" name="q1" value="Compilation"> Compilation</label><br>
+      <label><input type="radio" name="q1" value="Inheritance"> Inheritance</label><br>
+    </div>
+
+    <div class="question">
+      <p>2. Which OOP feature allows using the same function name with different parameters?</p>
+      <label><input type="radio" name="q2" value="Encapsulation"> Encapsulation</label><br>
+      <label><input type="radio" name="q2" value="Polymorphism"> Polymorphism</label><br>
+      <label><input type="radio" name="q2" value="Abstraction"> Abstraction</label><br>
+      <label><input type="radio" name="q2" value="Inheritance"> Inheritance</label><br>
+    </div>
+
+    <button type="button" onclick="generateReport()">Submit & Generate PDF Report</button>
+  </form>
+
+  <script>
+    const answers = {
+      q1: "Compilation",  // Correct for Q1
+      q2: "Polymorphism"  // Correct for Q2
+    };
+
+    function generateReport() {
+      const form = document.getElementById('quizForm');
+      const report = [];
+      let score = 0;
+      let total = Object.keys(answers).length;
+
+      for (let q in answers) {
+        let selected = form[q].value || "Not Answered";
+        let correct = answers[q];
+        if (selected === correct) score++;
+
+        report.push({
+          question: q,
+          selected: selected,
+          correct: correct
+        });
+      }
+
+      // Generate PDF using jsPDF
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      let y = 10;
+      doc.setFontSize(14);
+      doc.text("OOP Quiz Report", 10, y);
+      y += 10;
+
+      report.forEach((item, index) => {
+        doc.setFontSize(12);
+        doc.text(`${index+1}. Selected: ${item.selected} | Correct: ${item.correct}`, 10, y);
+        y += 10;
+      });
+
+      y += 5;
+      doc.setFontSize(14);
+      doc.text(`Final Score: ${score} / ${total}`, 10, y);
+
+      doc.save("OOP_Quiz_Report.pdf");
+    }
+  </script>
+</body>
+</html>
+
