@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>OOP in Java Quiz</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body { font-family: Arial; padding: 20px; background-color: #f4f4f4; }
+    .container { max-width: 800px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; }
+    h2 { text-align: center; }
+    .question { margin-bottom: 15px; }
+    .question h4 { margin-bottom: 5px; }
+    input[type="text"], input[type="email"], input[type="tel"] {
+      width: 100%; padding: 10px; margin-bottom: 15px;
+    }
+    button { padding: 10px 20px; background-color: #28a745; color: #fff; border: none; cursor: pointer; }
+    button:hover { background-color: #218838; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Java OOP Quiz (25 Questions)</h2>
+    
+    <div id="user-info">
+      <input type="text" id="name" placeholder="Enter your Name" required>
+      <input type="email" id="email" placeholder="Enter your Email" required>
+      <input type="tel" id="phone" placeholder="Enter your Phone Number" required>
+    </div>
+
+    <form id="quiz-form"></form>
+
+    <button onclick="submitQuiz()">Submit Quiz</button>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "1. What does OOP stand for?",
+        options: ["Object-Oriented Programming", "Optional Object Programming", "Object-Oriented Process", "None"],
+        answer: "Object-Oriented Programming"
+      },
+      {
+        question: "2. Which of these is not a principle of OOP?",
+        options: ["Encapsulation", "Abstraction", "Compilation", "Polymorphism"],
+        answer: "Compilation"
+      },
+      {
+        question: "3. What is inheritance?",
+        options: ["Using methods of another class", "Hiding internal data", "Defining abstract methods", "None"],
+        answer: "Using methods of another class"
+      },
+      // ... Add up to 25 total questions
+    ];
+
+    // Generate 25 dummy questions if not already 25
+    while (questions.length < 25) {
+      questions.push({
+        question: `${questions.length + 1}. Dummy question ${questions.length + 1}?`,
+        options: ["A", "B", "C", "D"],
+        answer: "A"
+      });
+    }
+
+    const form = document.getElementById("quiz-form");
+
+    questions.forEach((q, index) => {
+      const div = document.createElement("div");
+      div.className = "question";
+      div.innerHTML = `<h4>${q.question}</h4>`;
+      q.options.forEach(option => {
+        const id = `q${index}_${option}`;
+        div.innerHTML += `
+          <label>
+            <input type="radio" name="q${index}" value="${option}"> ${option}
+          </label><br>`;
+      });
+      form.appendChild(div);
+    });
+
+    function submitQuiz() {
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+
+      if (!name || !email || !phone) {
+        alert("Please fill in all user information fields.");
+        return;
+      }
+
+      let score = 0;
+      questions.forEach((q, i) => {
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        if (selected && selected.value === q.answer) {
+          score++;
+        }
+      });
+
+      // Generate PDF report
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFontSize(16);
+      doc.text("Java OOP Quiz Report", 20, 20);
+      doc.setFontSize(12);
+      doc.text(`Name: ${name}`, 20, 30);
+      doc.text(`Email: ${email}`, 20, 40);
+      doc.text(`Phone: ${phone}`, 20, 50);
+      doc.text(`Score: ${score} out of ${questions.length}`, 20, 60);
+
+      doc.save(`${name}_OOP_Quiz_Report.pdf`);
+    }
+  </script>
+</body>
+</html>
